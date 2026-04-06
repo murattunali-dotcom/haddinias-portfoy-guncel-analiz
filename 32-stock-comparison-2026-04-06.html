@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>32 Hisse Moonshot Karşılaştırma — HaddiniAŞ Portföy Analiz</title>
+<style>
+:root{
+--serif:'Source Serif 4','Georgia','Times New Roman',serif;
+--sans:'Source Sans 3','Helvetica Neue','Arial',sans-serif;
+--mono:'SF Mono','Consolas','Liberation Mono',monospace;
+--c-bg:#ffffff;--c-bg2:#f7f8fa;--c-bg3:#eef0f4;
+--c-text:#1a1a2e;--c-text2:#4a4a68;--c-text3:#8888a0;--c-text4:#b0b0c0;
+--c-border:#e0e2e8;--c-border2:#d0d2d8;
+--c-accent:#1a3a5c;--c-accent2:#2a5a8c;
+--c-pos:#1a6b4a;--c-pos-bg:#e8f5ee;
+--c-neg:#8b1a1a;--c-neg-bg:#fdf0f0;
+--c-warn:#8b6914;--c-warn-bg:#fdf8e8;
+--c-blue:#1a4a7a;--c-blue-bg:#eef4fb;
+--nav-w:220px;--content-max:880px;
+}
+body.dark{
+--c-bg:#0a0e17;--c-bg2:#111827;--c-bg3:#1e293b;
+--c-text:#e2e8f0;--c-text2:#94a3b8;--c-text3:#6b7280;--c-text4:#4b5563;
+--c-border:#1e293b;--c-border2:#334155;
+--c-accent:#3b82f6;--c-accent2:#60a5fa;
+--c-pos:#22c55e;--c-pos-bg:#052e16;
+--c-neg:#ef4444;--c-neg-bg:#2a0a0a;
+--c-warn:#eab308;--c-warn-bg:#1a1500;
+--c-blue:#3b82f6;--c-blue-bg:#0c1a3a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--c-bg);color:var(--c-text);font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.nav{position:fixed;top:0;left:0;width:var(--nav-w);height:100vh;background:var(--c-bg);border-right:1px solid var(--c-border);overflow-y:auto;z-index:100;padding:28px 0 20px;font-size:12.5px}
+.nav-head{padding:0 20px 18px;border-bottom:1px solid var(--c-border);margin-bottom:12px}
+.nav-head .firm{font-family:var(--sans);font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--c-text3)}
+.nav-head .ticker{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--c-accent);margin-top:2px;letter-spacing:-0.5px}
+.nav-head .badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;font-family:var(--mono);margin-top:4px}
+.nav-head .meta{font-size:11px;color:var(--c-text3);margin-top:4px}
+.nav-sec{padding:12px 20px 4px;font-size:9.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--c-text4)}
+.nav a{display:block;padding:6px 20px;color:var(--c-text2);text-decoration:none;transition:all .15s;font-weight:400;border-left:2px solid transparent}
+.nav a:hover{color:var(--c-accent);background:var(--c-bg2)}
+.nav a.active{color:var(--c-accent);font-weight:600;border-left-color:var(--c-accent);background:var(--c-bg2)}
+.nav-actions{padding:16px 20px;border-top:1px solid var(--c-border);margin-top:12px}
+.nav-actions button,.nav-actions select{display:block;width:100%;padding:7px 0;margin-bottom:6px;font-size:11.5px;font-family:var(--sans);font-weight:500;border:1px solid var(--c-border);background:var(--c-bg);color:var(--c-text2);border-radius:4px;cursor:pointer;transition:all .15s}
+.nav-actions button:hover{background:var(--c-bg2);border-color:var(--c-border2)}
+.nav-back{display:none;padding:10px 20px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--c-accent);text-decoration:none;border-bottom:1px solid var(--c-border);transition:all .15s;cursor:pointer}
+.nav-back:hover{background:var(--c-bg3);color:var(--c-accent2)}
+.main{margin-left:var(--nav-w);padding:36px 48px 80px}
+.main-inner{max-width:var(--content-max)}
+.tabs-wrap{position:sticky;top:0;z-index:50;background:var(--c-bg);display:flex;align-items:stretch;border-bottom:2px solid var(--c-border);margin-bottom:32px;padding-top:4px}
+.tab-pin{padding:10px 14px;font-size:12px;font-weight:600;color:var(--c-accent);background:var(--c-bg2);border:none;border-right:1px solid var(--c-border);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;display:flex;align-items:center;gap:4px}
+.tab-pin:hover{background:var(--c-bg3);color:var(--c-accent2)}
+.tab-pin.active{color:#fff;background:var(--c-accent);box-shadow:0 0 12px rgba(0,0,0,.1)}
+.tab-arr{width:32px;min-width:32px;height:auto;display:flex;align-items:center;justify-content:center;background:var(--c-bg2);border:none;color:var(--c-text3);font-size:18px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.tab-arr:hover{color:var(--c-accent);background:var(--c-bg3)}
+.tabs{display:flex;gap:0;overflow-x:auto;scroll-behavior:smooth;flex:1}
+.tabs::-webkit-scrollbar{display:none}.tabs{-ms-overflow-style:none;scrollbar-width:none}
+.tab{padding:10px 16px;font-size:12px;font-weight:500;color:var(--c-text3);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;font-family:var(--sans);transition:all .15s;letter-spacing:0.2px;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--c-text)}
+.tab.active{color:var(--c-accent);border-bottom-color:var(--c-accent);font-weight:600}
+.tab .t-score{font-size:10px;font-weight:600;color:var(--c-text3);margin-left:6px;font-family:var(--mono);padding:1px 5px;border-radius:8px;background:var(--c-bg3)}
+.tab.active .t-score{color:#fff;background:var(--c-accent)}
+.panel{display:none}.panel.active{display:block}
+.header-strip{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:20px;border-bottom:1px solid var(--c-border);margin-bottom:28px}
+.hs-left h1{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--c-accent);letter-spacing:-0.5px;line-height:1.2}
+.hs-left .subtitle{font-size:13px;color:var(--c-text3);margin-top:4px}
+.hs-right{text-align:right}
+.hs-price{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--c-text);letter-spacing:-0.3px}
+.hs-change{font-size:13px;font-weight:600;margin-top:2px}
+.hs-change.up{color:var(--c-pos)}.hs-change.down{color:var(--c-neg)}
+.verdict-banner{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border:1px solid var(--c-border);border-left:4px solid var(--c-pos);border-radius:2px;margin-bottom:28px;background:var(--c-bg2)}
+.verdict-banner.hold{border-left-color:var(--c-warn)}.verdict-banner.sell{border-left-color:var(--c-neg)}.verdict-banner.caution{border-left-color:var(--c-warn)}
+.vb-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-text3)}
+.vb-text{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--c-pos);margin-top:2px}
+.verdict-banner.hold .vb-text{color:var(--c-warn)}.verdict-banner.sell .vb-text{color:var(--c-neg)}.verdict-banner.caution .vb-text{color:var(--c-warn)}
+.vb-meta{font-size:12px;color:var(--c-text3);text-align:right}
+.vb-meta strong{color:var(--c-text2)}
+.section{margin-bottom:36px;scroll-margin-top:60px}
+.sec-h{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--c-accent);padding-bottom:10px;border-bottom:1px solid var(--c-border);margin-bottom:18px;letter-spacing:-0.2px}
+.sec-h .sec-n{font-family:var(--mono);font-size:11px;color:var(--c-text4);margin-right:10px;font-weight:400}
+.sub-h{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--c-text2);text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px}
+.card{border:1px solid var(--c-border);border-radius:3px;padding:20px;margin-bottom:16px;background:var(--c-bg)}
+.card-t{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--c-text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.mg-4{grid-template-columns:repeat(4,1fr)}.mg-5{grid-template-columns:repeat(5,1fr)}
+.m{padding:14px 16px;background:var(--c-bg2);border-radius:3px}
+.m-label{font-size:10.5px;font-weight:500;color:var(--c-text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px}
+.m-val{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--c-text);letter-spacing:-0.3px;font-variant-numeric:tabular-nums}
+.m-val.sm{font-size:14px;font-weight:500;font-family:var(--sans)}
+.m-sub{font-size:11px;color:var(--c-text3);margin-top:2px}
+.pos{color:var(--c-pos)!important}.neg{color:var(--c-neg)!important}.warn{color:var(--c-warn)!important}
+.tw{overflow-x:auto;margin-bottom:14px;border:1px solid var(--c-border);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+thead th{background:var(--c-bg2);color:var(--c-text3);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;padding:10px 12px;text-align:left;border-bottom:1px solid var(--c-border);position:sticky;top:0}
+td{padding:9px 12px;border-bottom:1px solid var(--c-bg3);color:var(--c-text)}
+tr:last-child td{border-bottom:none}
+tr:hover{background:var(--c-bg2)}
+td.r{text-align:right;font-family:var(--mono);font-weight:500}
+.sb{margin-bottom:10px}
+.sb-h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.sb-h .l{color:var(--c-text2);font-weight:400}.sb-h .v{font-family:var(--mono);font-weight:600;color:var(--c-text);font-size:11px}
+.sb-track{height:7px;background:var(--c-bg3);border-radius:3px;overflow:hidden}
+.sb-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.sb-fill.hi{background:var(--c-pos)}.sb-fill.md{background:var(--c-warn)}.sb-fill.lo{background:var(--c-neg)}
+.scen{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.sc{padding:18px;border:1px solid var(--c-border);border-radius:3px;text-align:center}
+.sc.bear{border-top:3px solid var(--c-neg);background:var(--c-neg-bg)}
+.sc.base{border-top:3px solid var(--c-warn);background:var(--c-warn-bg)}
+.sc.bull{border-top:3px solid var(--c-pos);background:var(--c-pos-bg)}
+.sc-label{font-size:10.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.sc.bear .sc-label{color:var(--c-neg)}.sc.base .sc-label{color:var(--c-warn)}.sc.bull .sc-label{color:var(--c-pos)}
+.sc-price{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--c-text)}
+.sc-delta{font-size:12px;font-weight:600;margin-top:3px}
+.sc-prob{font-size:11px;color:var(--c-text3);margin-top:6px}
+.flag-card{border:1px solid var(--c-border);border-left:4px solid var(--c-neg);border-radius:3px;padding:20px;margin-bottom:16px;background:var(--c-neg-bg)}
+.flag-card h3{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--c-neg);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.5px}
+.flag-list{list-style:none}
+.flag-list li{padding:6px 0;font-size:13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--c-border)}
+.flag-list li:last-child{border:none}
+.fl-ok{color:var(--c-pos);font-weight:700;font-size:15px}.fl-fail{color:var(--c-neg);font-weight:700;font-size:15px}
+.bl{border-left:3px solid var(--c-accent);padding:12px 16px;margin-top:16px;font-size:13px;color:var(--c-text2);font-style:italic;background:var(--c-bg2);border-radius:0 3px 3px 0}
+.bl strong{color:var(--c-text);font-style:normal}
+.ar{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--c-bg3);font-size:13px}
+.ar-l{width:200px;color:var(--c-text3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+.ar-v{font-family:var(--mono);font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11px;font-weight:600;letter-spacing:0.3px}
+.tag-g{background:var(--c-pos-bg);color:var(--c-pos)}.tag-r{background:var(--c-neg-bg);color:var(--c-neg)}
+.tag-y{background:var(--c-warn-bg);color:var(--c-warn)}.tag-b{background:var(--c-blue-bg);color:var(--c-blue)}
+.rb{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.rb-l{min-width:56px;font-size:13px;font-weight:600;font-family:var(--mono);color:var(--c-text)}
+.rb-track{flex:1;height:26px;background:var(--c-bg3);border-radius:3px;overflow:hidden;position:relative}
+.rb-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:10px;font-size:11px;font-weight:600;color:#0f172a}
+.rb-fill.dk{color:#fff}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px}
+.cmp{border:1px solid var(--c-border);border-radius:3px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;border-top:3px solid var(--c-accent)}
+.cmp:hover{border-color:var(--c-accent2);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cmp-tk{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--c-accent)}
+.cmp-nm{font-size:11px;color:var(--c-text3);margin-top:2px}
+.cmp-p{font-family:var(--mono);font-size:16px;font-weight:600;margin-top:4px}
+.cmp-s{font-size:12px;color:var(--c-text3);margin-top:6px}
+.disclaimer{margin-top:48px;padding:20px;border-top:1px solid var(--c-border);font-size:11px;color:var(--c-text3);line-height:1.7}
+.disclaimer p{margin-bottom:8px}
+.disclaimer .d-title{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--c-text2);margin-bottom:8px}
+.fab-back{position:fixed;bottom:24px;left:24px;height:40px;padding:0 16px;background:var(--c-accent);color:#fff;border:none;border-radius:20px;font-size:12px;font-weight:600;font-family:var(--sans);cursor:pointer;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.2);display:none;align-items:center;gap:6px;transition:all .2s}
+.fab-back:hover{background:var(--c-accent2);transform:translateY(-1px)}
+.fab-back.vis{display:flex}
+.to-top{position:fixed;bottom:24px;right:24px;width:36px;height:36px;background:var(--c-accent);color:#fff;border:none;border-radius:3px;font-size:16px;cursor:pointer;opacity:0;transition:opacity .3s;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.to-top.vis{opacity:1}
+.ham{display:none;position:fixed;top:12px;left:12px;z-index:300;width:40px;height:40px;background:var(--c-bg2);border:1px solid var(--c-border);border-radius:6px;cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.ham span{display:block;width:20px;height:2px;background:var(--c-text2);border-radius:1px;transition:all .3s}
+.ham.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.ham.open span:nth-child(2){opacity:0}
+.ham.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+.nav-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:99}
+.nav-overlay.vis{display:block}
+p{margin-bottom:12px;line-height:1.7}
+@media(max-width:1024px){
+.nav{width:180px}.main{margin-left:180px;padding:28px 24px 60px}
+.mg-4,.mg-5{grid-template-columns:repeat(3,1fr)}.cmp-grid{grid-template-columns:repeat(3,1fr)}
+.header-strip{flex-direction:column;align-items:flex-start;gap:12px}.hs-right{text-align:left}
+}
+@media(max-width:900px){
+.ham{display:flex}.nav{display:none;width:260px;z-index:200;box-shadow:4px 0 24px rgba(0,0,0,.4)}.nav.open{display:block}
+.main{margin-left:0;padding:16px 16px 60px}.main-inner{max-width:100%}
+.mg{grid-template-columns:repeat(2,1fr)}.mg-4,.mg-5{grid-template-columns:repeat(2,1fr)}
+.scen{grid-template-columns:1fr}.cmp-grid{grid-template-columns:repeat(2,1fr)}
+.tabs-wrap{padding-top:0}.tab{padding:6px 10px;font-size:11px}.tab .t-score{font-size:9px;padding:1px 4px}
+.tab-arr{width:24px;height:30px;font-size:14px}
+.verdict-banner{flex-direction:column;gap:10px;align-items:flex-start}.vb-meta{text-align:left}
+.rb-l{min-width:48px;font-size:11px}.rb-track{height:22px}.rb-fill{font-size:10px;padding-left:6px}
+table{font-size:11.5px}thead th{font-size:9px;padding:8px 8px}td{padding:7px 8px}
+.sec-h{font-size:16px}.ar{flex-direction:column;gap:4px;align-items:flex-start}.ar-l{width:auto}
+.card{padding:14px}.m-val{font-size:16px}
+.header-strip{flex-direction:column;align-items:flex-start;gap:8px}.hs-left h1{font-size:22px}.hs-price{font-size:18px}
+}
+@media(max-width:480px){
+.main{padding:12px 10px 50px}.mg,.mg-4,.mg-5{grid-template-columns:1fr}.cmp-grid{grid-template-columns:1fr}
+.scen{grid-template-columns:1fr}.tab{padding:5px 8px;font-size:10px}.tab .t-score{display:none}
+.tab-arr{width:22px;height:28px}.sec-h{font-size:15px}
+.hs-left h1{font-size:18px}.hs-price{font-size:16px}
+.m{padding:10px 12px}.m-val{font-size:14px}.m-label{font-size:9.5px}
+.card{padding:12px}.card-t{font-size:11px}
+.bl{font-size:12px;padding:10px 12px}.flag-list li{font-size:12px;gap:6px}.fl-ok,.fl-fail{font-size:13px}
+.sb-h{font-size:11px}.sb-h .v{font-size:10px}
+.sc-price{font-size:18px}.sc-label{font-size:9px}.sc-prob{font-size:10px}
+.rb{gap:8px}.rb-l{min-width:40px;font-size:10px}.rb-track{height:20px}.rb-fill{font-size:9px;padding-left:4px}
+table{font-size:11px}thead th{font-size:8.5px;padding:6px 6px}td{padding:6px 6px}
+.verdict-banner{padding:12px 16px}.vb-text{font-size:18px}.vb-label{font-size:10px}
+.disclaimer{font-size:10px;padding:14px}.to-top{width:32px;height:32px;bottom:16px;right:16px;font-size:14px}
+.cmp-tk{font-size:16px}.cmp-p{font-size:14px}.cmp-s{font-size:10px}
+}
+@media print{
+.nav,.tabs-wrap,.to-top,.nav-actions,.ham,.nav-overlay,.tab-pin,.tab-arr,.fab-back{display:none!important}
+.main{margin-left:0!important;padding:12mm!important}
+body{font-size:10pt!important}
+*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.card,.flag-card,.verdict-banner,.m{box-shadow:none!important;break-inside:avoid}
+.sec-h{break-after:avoid}.section{break-before:auto}
+.panel{display:block!important;break-before:page}
+@page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body class="dark">
+<button class="ham" id="hamBtn" onclick="toggleNav()"><span></span><span></span><span></span></button>
+<div class="nav-overlay" id="navOverlay" onclick="toggleNav()"></div>
+<nav class="nav" id="sidebar">
+<div class="nav-head">
+<div class="firm">HaddiniAŞ Portföy Analiz</div>
+<div class="ticker" id="navTicker">Karşılaştırma</div>
+<div class="badge" id="navBadge"></div>
+<div class="meta">6 Nisan 2026 · v5.2</div>
+</div>
+<a class="nav-back" id="navBack" onclick="sw('CMP')" style="display:none"><span class="arrow">&#8592;</span> Karşılaştırmaya Dön</a>
+<div id="navLinks">
+<div class="nav-sec">Karşılaştırma</div>
+<a href="#cmp-overview" class="active">Genel bakış</a>
+<a href="#cmp-ranking">Skor sıralaması</a>
+<a href="#cmp-table">Metrik tablosu</a>
+<a href="#cmp-sectors">Sektör dağılımı</a>
+<a href="#cmp-picks">En iyi seçimler</a>
+</div>
+<div class="nav-actions">
+<button onclick="toggleTheme()">Tema Değiştir</button>
+<button onclick="window.print()">Yazdır</button>
+</div>
+</nav>
+
+<div class="main"><div class="main-inner">
+<div class="tabs-wrap">
+<button class="tab-pin active" onclick="sw('CMP')">&#128202; Karşılaştırma</button>
+<button class="tab-arr" onclick="scrollTabs(-1)">&#8249;</button>
+<div class="tabs" id="tabsContainer">
+<button class="tab" data-t="NVDA" onclick="sw('NVDA')">NVDA <span class="t-score">127</span></button>
+<button class="tab" data-t="MU" onclick="sw('MU')">MU <span class="t-score">121</span></button>
+<button class="tab" data-t="MRVL" onclick="sw('MRVL')">MRVL <span class="t-score">118</span></button>
+<button class="tab" data-t="AMD" onclick="sw('AMD')">AMD <span class="t-score">117</span></button>
+<button class="tab" data-t="BE" onclick="sw('BE')">BE <span class="t-score">108</span></button>
+<button class="tab" data-t="RKLB" onclick="sw('RKLB')">RKLB <span class="t-score">106</span></button>
+<button class="tab" data-t="RDDT" onclick="sw('RDDT')">RDDT <span class="t-score">104</span></button>
+<button class="tab" data-t="TSLA" onclick="sw('TSLA')">TSLA <span class="t-score">103</span></button>
+<button class="tab" data-t="PL" onclick="sw('PL')">PL <span class="t-score">102</span></button>
+<button class="tab" data-t="TER" onclick="sw('TER')">TER <span class="t-score">101</span></button>
+<button class="tab" data-t="VST" onclick="sw('VST')">VST <span class="t-score">100</span></button>
+<button class="tab" data-t="LASR" onclick="sw('LASR')">LASR <span class="t-score">99</span></button>
+<button class="tab" data-t="AAOI" onclick="sw('AAOI')">AAOI <span class="t-score">98</span></button>
+<button class="tab" data-t="TEM" onclick="sw('TEM')">TEM <span class="t-score">96</span></button>
+<button class="tab" data-t="AMPX" onclick="sw('AMPX')">AMPX <span class="t-score">95</span></button>
+<button class="tab" data-t="FIG" onclick="sw('FIG')">FIG <span class="t-score">92</span></button>
+<button class="tab" data-t="GLW" onclick="sw('GLW')">GLW <span class="t-score">88</span></button>
+<button class="tab" data-t="TE" onclick="sw('TE')">TE <span class="t-score">87</span></button>
+<button class="tab" data-t="MKSI" onclick="sw('MKSI')">MKSI <span class="t-score">86</span></button>
+<button class="tab" data-t="CAT" onclick="sw('CAT')">CAT <span class="t-score">84</span></button>
+<button class="tab" data-t="PRE" onclick="sw('PRE')">PRE <span class="t-score">82</span></button>
+<button class="tab" data-t="OSS" onclick="sw('OSS')">OSS <span class="t-score">80</span></button>
+<button class="tab" data-t="EOSE" onclick="sw('EOSE')">EOSE <span class="t-score">78</span></button>
+<button class="tab" data-t="MSTR" onclick="sw('MSTR')">MSTR <span class="t-score">76</span></button>
+<button class="tab" data-t="PATH" onclick="sw('PATH')">PATH <span class="t-score">75</span></button>
+<button class="tab" data-t="NLST" onclick="sw('NLST')">NLST <span class="t-score">68</span></button>
+<button class="tab" data-t="POET" onclick="sw('POET')">POET <span class="t-score">66</span></button>
+<button class="tab" data-t="ALMU" onclick="sw('ALMU')">ALMU <span class="t-score">62</span></button>
+<button class="tab" data-t="NEXT" onclick="sw('NEXT')">NEXT <span class="t-score">58</span></button>
+<button class="tab" data-t="KDEF" onclick="sw('KDEF')">KDEF <span class="t-score">ETF</span></button>
+<button class="tab" data-t="UAE" onclick="sw('UAE')">UAE <span class="t-score">ETF</span></button>
+<button class="tab" data-t="XLF" onclick="sw('XLF')">XLF <span class="t-score">ETF</span></button>
+</div>
+<button class="tab-arr" onclick="scrollTabs(1)">&#8250;</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- KARŞILAŞTIRMA PANELİ -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="panel active" id="p-CMP">
+<div class="header-strip">
+<div class="hs-left"><h1>32 Hisse Moonshot Karşılaştırma</h1><div class="subtitle">HaddiniAŞ Portföy Analiz · 6 Nisan 2026 · Büyüme Profili</div></div>
+</div>
+
+<div class="section" id="cmp-overview">
+<h2 class="sec-h">Genel Bakış</h2>
+<p>Bu rapor 32 yatırım aracını (29 hisse + 3 ETF) 15 moonshot kriteri üzerinden değerlendirmektedir. Analiz tarihi: 6 Nisan 2026. Tüm fiyatlar ve veriler web araştırmasına dayanmaktadır.</p>
+<div class="mg mg-4">
+<div class="m"><div class="m-label">Toplam Analiz</div><div class="m-val">32</div><div class="m-sub">29 hisse + 3 ETF</div></div>
+<div class="m"><div class="m-label">Güçlü Al</div><div class="m-val pos">4</div><div class="m-sub">Skor &gt;110</div></div>
+<div class="m"><div class="m-label">Al</div><div class="m-val">12</div><div class="m-sub">Skor 90-109</div></div>
+<div class="m"><div class="m-label">Tut / Dikkatli</div><div class="m-val warn">13</div><div class="m-sub">Skor &lt;90</div></div>
+</div>
+</div>
+
+<div class="section" id="cmp-ranking">
+<h2 class="sec-h">Moonshot Skor Sıralaması</h2>
+<div class="rb"><div class="rb-l">NVDA</div><div class="rb-track"><div class="rb-fill dk" style="width:84.7%;background:var(--c-pos)">127/150 — Elite Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">MU</div><div class="rb-track"><div class="rb-fill dk" style="width:80.7%;background:var(--c-pos)">121/150 — Strong Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">MRVL</div><div class="rb-track"><div class="rb-fill dk" style="width:78.7%;background:var(--c-pos)">118/150 — Strong Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">AMD</div><div class="rb-track"><div class="rb-fill dk" style="width:78%;background:var(--c-pos)">117/150 — Strong Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">BE</div><div class="rb-track"><div class="rb-fill dk" style="width:72%;background:var(--c-blue)">108/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">RKLB</div><div class="rb-track"><div class="rb-fill dk" style="width:70.7%;background:var(--c-blue)">106/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">RDDT</div><div class="rb-track"><div class="rb-fill dk" style="width:69.3%;background:var(--c-blue)">104/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">TSLA</div><div class="rb-track"><div class="rb-fill dk" style="width:68.7%;background:var(--c-blue)">103/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">PL</div><div class="rb-track"><div class="rb-fill dk" style="width:68%;background:var(--c-blue)">102/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">TER</div><div class="rb-track"><div class="rb-fill dk" style="width:67.3%;background:var(--c-blue)">101/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">VST</div><div class="rb-track"><div class="rb-fill dk" style="width:66.7%;background:var(--c-blue)">100/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">LASR</div><div class="rb-track"><div class="rb-fill dk" style="width:66%;background:var(--c-blue)">99/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">AAOI</div><div class="rb-track"><div class="rb-fill dk" style="width:65.3%;background:var(--c-blue)">98/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">TEM</div><div class="rb-track"><div class="rb-fill dk" style="width:64%;background:var(--c-blue)">96/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">AMPX</div><div class="rb-track"><div class="rb-fill dk" style="width:63.3%;background:var(--c-blue)">95/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">FIG</div><div class="rb-track"><div class="rb-fill dk" style="width:61.3%;background:var(--c-blue)">92/150 — Likely Moonshot</div></div></div>
+<div class="rb"><div class="rb-l">GLW</div><div class="rb-track"><div class="rb-fill" style="width:58.7%;background:var(--c-warn)">88/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">TE</div><div class="rb-track"><div class="rb-fill" style="width:58%;background:var(--c-warn)">87/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">MKSI</div><div class="rb-track"><div class="rb-fill" style="width:57.3%;background:var(--c-warn)">86/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">CAT</div><div class="rb-track"><div class="rb-fill" style="width:56%;background:var(--c-warn)">84/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">PRE</div><div class="rb-track"><div class="rb-fill" style="width:54.7%;background:var(--c-warn)">82/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">OSS</div><div class="rb-track"><div class="rb-fill" style="width:53.3%;background:var(--c-warn)">80/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">EOSE</div><div class="rb-track"><div class="rb-fill" style="width:52%;background:var(--c-warn)">78/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">MSTR</div><div class="rb-track"><div class="rb-fill" style="width:50.7%;background:var(--c-warn)">76/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">PATH</div><div class="rb-track"><div class="rb-fill" style="width:50%;background:var(--c-warn)">75/150 — Growth Stock</div></div></div>
+<div class="rb"><div class="rb-l">NLST</div><div class="rb-track"><div class="rb-fill" style="width:45.3%;background:var(--c-neg)">68/150 — Dikkatli</div></div></div>
+<div class="rb"><div class="rb-l">POET</div><div class="rb-track"><div class="rb-fill" style="width:44%;background:var(--c-neg)">66/150 — Dikkatli</div></div></div>
+<div class="rb"><div class="rb-l">ALMU</div><div class="rb-track"><div class="rb-fill" style="width:41.3%;background:var(--c-neg)">62/150 — Dikkatli</div></div></div>
+<div class="rb"><div class="rb-l">NEXT</div><div class="rb-track"><div class="rb-fill" style="width:38.7%;background:var(--c-neg)">58/150 — Dikkatli</div></div></div>
+</div>
+
+<div class="section" id="cmp-table">
+<h2 class="sec-h">Metrik Karşılaştırma Tablosu</h2>
+<div class="tw">
+<table>
+<thead><tr><th>Ticker</th><th>Fiyat</th><th>Piyasa Değeri</th><th>Skor</th><th>Sınıf</th><th>Tavsiye</th><th>1Y Hedef (Baz)</th><th>Potansiyel</th></tr></thead>
+<tbody>
+<tr><td><strong>NVDA</strong></td><td class="r">$176.70</td><td class="r">$4.31T</td><td class="r">127</td><td><span class="tag tag-g">Elite</span></td><td><span class="tag tag-g">GÜÇLÜ AL</span></td><td class="r">$220</td><td class="r pos">+24%</td></tr>
+<tr><td><strong>MU</strong></td><td class="r">$366.24</td><td class="r">$413B</td><td class="r">121</td><td><span class="tag tag-g">Strong</span></td><td><span class="tag tag-g">GÜÇLÜ AL</span></td><td class="r">$450</td><td class="r pos">+23%</td></tr>
+<tr><td><strong>MRVL</strong></td><td class="r">$106.98</td><td class="r">$94B</td><td class="r">118</td><td><span class="tag tag-g">Strong</span></td><td><span class="tag tag-g">GÜÇLÜ AL</span></td><td class="r">$140</td><td class="r pos">+31%</td></tr>
+<tr><td><strong>AMD</strong></td><td class="r">$217.50</td><td class="r">$355B</td><td class="r">117</td><td><span class="tag tag-g">Strong</span></td><td><span class="tag tag-g">GÜÇLÜ AL</span></td><td class="r">$280</td><td class="r pos">+29%</td></tr>
+<tr><td><strong>BE</strong></td><td class="r">$135.58</td><td class="r">$38B</td><td class="r">108</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$170</td><td class="r pos">+25%</td></tr>
+<tr><td><strong>RKLB</strong></td><td class="r">$68.45</td><td class="r">$37B</td><td class="r">106</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$90</td><td class="r pos">+31%</td></tr>
+<tr><td><strong>RDDT</strong></td><td class="r">$137.00</td><td class="r">$26B</td><td class="r">104</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$180</td><td class="r pos">+31%</td></tr>
+<tr><td><strong>TSLA</strong></td><td class="r">$366.69</td><td class="r">$1.37T</td><td class="r">103</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$350</td><td class="r neg">-5%</td></tr>
+<tr><td><strong>PL</strong></td><td class="r">$30.00</td><td class="r">$10B</td><td class="r">102</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$38</td><td class="r pos">+27%</td></tr>
+<tr><td><strong>TER</strong></td><td class="r">$309.61</td><td class="r">$48.5B</td><td class="r">101</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$380</td><td class="r pos">+23%</td></tr>
+<tr><td><strong>VST</strong></td><td class="r">$149.45</td><td class="r">$52.4B</td><td class="r">100</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$200</td><td class="r pos">+34%</td></tr>
+<tr><td><strong>LASR</strong></td><td class="r">$60.70</td><td class="r">$3.4B</td><td class="r">99</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$80</td><td class="r pos">+32%</td></tr>
+<tr><td><strong>AAOI</strong></td><td class="r">$112.59</td><td class="r">$7.4B</td><td class="r">98</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$140</td><td class="r pos">+24%</td></tr>
+<tr><td><strong>TEM</strong></td><td class="r">$47.33</td><td class="r">$8.5B</td><td class="r">96</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$65</td><td class="r pos">+37%</td></tr>
+<tr><td><strong>AMPX</strong></td><td class="r">$15.97</td><td class="r">$2.21B</td><td class="r">95</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-g">AL</span></td><td class="r">$22</td><td class="r pos">+38%</td></tr>
+<tr><td><strong>FIG</strong></td><td class="r">$21.46</td><td class="r">$11.1B</td><td class="r">92</td><td><span class="tag tag-b">Likely</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$30</td><td class="r pos">+40%</td></tr>
+<tr><td><strong>GLW</strong></td><td class="r">$147.92</td><td class="r">$127B</td><td class="r">88</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$165</td><td class="r pos">+12%</td></tr>
+<tr><td><strong>TE</strong></td><td class="r">$208.82</td><td class="r">$61.3B</td><td class="r">87</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$230</td><td class="r pos">+10%</td></tr>
+<tr><td><strong>MKSI</strong></td><td class="r">$213.00</td><td class="r">$14B</td><td class="r">86</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$260</td><td class="r pos">+22%</td></tr>
+<tr><td><strong>CAT</strong></td><td class="r">$717.55</td><td class="r">$334B</td><td class="r">84</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$750</td><td class="r pos">+5%</td></tr>
+<tr><td><strong>PRE</strong></td><td class="r">$19.68</td><td class="r">$332M</td><td class="r">82</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$25</td><td class="r pos">+27%</td></tr>
+<tr><td><strong>OSS</strong></td><td class="r">$7.65</td><td class="r">$189M</td><td class="r">80</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$10</td><td class="r pos">+31%</td></tr>
+<tr><td><strong>EOSE</strong></td><td class="r">$4.96</td><td class="r">$1.8B</td><td class="r">78</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$7</td><td class="r pos">+41%</td></tr>
+<tr><td><strong>MSTR</strong></td><td class="r">$119.83</td><td class="r">$47B</td><td class="r">76</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$150</td><td class="r pos">+25%</td></tr>
+<tr><td><strong>PATH</strong></td><td class="r">$11.24</td><td class="r">$5.9B</td><td class="r">75</td><td><span class="tag tag-y">Growth</span></td><td><span class="tag tag-y">TUT</span></td><td class="r">$14</td><td class="r pos">+25%</td></tr>
+<tr><td><strong>NLST</strong></td><td class="r">$1.53</td><td class="r">$500M</td><td class="r">68</td><td><span class="tag tag-r">Dikkatli</span></td><td><span class="tag tag-r">DİKKATLİ</span></td><td class="r">$2.00</td><td class="r pos">+31%</td></tr>
+<tr><td><strong>POET</strong></td><td class="r">$6.26</td><td class="r">$540M</td><td class="r">66</td><td><span class="tag tag-r">Dikkatli</span></td><td><span class="tag tag-r">DİKKATLİ</span></td><td class="r">$8</td><td class="r pos">+28%</td></tr>
+<tr><td><strong>ALMU</strong></td><td class="r">$13.57</td><td class="r">$242M</td><td class="r">62</td><td><span class="tag tag-r">Dikkatli</span></td><td><span class="tag tag-r">DİKKATLİ</span></td><td class="r">$16</td><td class="r pos">+18%</td></tr>
+<tr><td><strong>NEXT</strong></td><td class="r">$7.34</td><td class="r">$1.4B</td><td class="r">58</td><td><span class="tag tag-r">Dikkatli</span></td><td><span class="tag tag-r">DİKKATLİ</span></td><td class="r">$9</td><td class="r pos">+23%</td></tr>
+<tr style="background:var(--c-bg3)"><td><strong>KDEF</strong></td><td class="r">$53.10</td><td class="r">ETF</td><td class="r">—</td><td><span class="tag tag-b">ETF</span></td><td><span class="tag tag-b">BİLGİ</span></td><td class="r">—</td><td class="r">—</td></tr>
+<tr style="background:var(--c-bg3)"><td><strong>UAE</strong></td><td class="r">$18.30</td><td class="r">ETF</td><td class="r">—</td><td><span class="tag tag-b">ETF</span></td><td><span class="tag tag-b">BİLGİ</span></td><td class="r">—</td><td class="r">—</td></tr>
+<tr style="background:var(--c-bg3)"><td><strong>XLF</strong></td><td class="r">$49.53</td><td class="r">ETF</td><td class="r">—</td><td><span class="tag tag-b">ETF</span></td><td><span class="tag tag-b">BİLGİ</span></td><td class="r">—</td><td class="r">—</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="section" id="cmp-sectors">
+<h2 class="sec-h">Sektör Dağılımı</h2>
+<div class="sub-h">Yarı İletken &amp; AI Çipleri</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('NVDA')"><div class="cmp-tk">NVDA</div><div class="cmp-nm">NVIDIA</div><div class="cmp-p">$176.70</div><div class="cmp-s">127/150 · GÜÇLÜ AL</div></div>
+<div class="cmp" onclick="sw('MU')"><div class="cmp-tk">MU</div><div class="cmp-nm">Micron</div><div class="cmp-p">$366.24</div><div class="cmp-s">121/150 · GÜÇLÜ AL</div></div>
+<div class="cmp" onclick="sw('MRVL')"><div class="cmp-tk">MRVL</div><div class="cmp-nm">Marvell</div><div class="cmp-p">$106.98</div><div class="cmp-s">118/150 · GÜÇLÜ AL</div></div>
+<div class="cmp" onclick="sw('AMD')"><div class="cmp-tk">AMD</div><div class="cmp-nm">AMD</div><div class="cmp-p">$217.50</div><div class="cmp-s">117/150 · GÜÇLÜ AL</div></div>
+<div class="cmp" onclick="sw('AAOI')"><div class="cmp-tk">AAOI</div><div class="cmp-nm">Applied Optoelectronics</div><div class="cmp-p">$112.59</div><div class="cmp-s">98/150 · AL</div></div>
+<div class="cmp" onclick="sw('MKSI')"><div class="cmp-tk">MKSI</div><div class="cmp-nm">MKS Instruments</div><div class="cmp-p">$213.00</div><div class="cmp-s">86/150 · TUT</div></div>
+<div class="cmp" onclick="sw('POET')"><div class="cmp-tk">POET</div><div class="cmp-nm">POET Technologies</div><div class="cmp-p">$6.26</div><div class="cmp-s">66/150 · DİKKATLİ</div></div>
+<div class="cmp" onclick="sw('ALMU')"><div class="cmp-tk">ALMU</div><div class="cmp-nm">Aeluma</div><div class="cmp-p">$13.57</div><div class="cmp-s">62/150 · DİKKATLİ</div></div>
+</div>
+<div class="sub-h">Enerji &amp; Temiz Teknoloji</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('BE')"><div class="cmp-tk">BE</div><div class="cmp-nm">Bloom Energy</div><div class="cmp-p">$135.58</div><div class="cmp-s">108/150 · AL</div></div>
+<div class="cmp" onclick="sw('VST')"><div class="cmp-tk">VST</div><div class="cmp-nm">Vistra</div><div class="cmp-p">$149.45</div><div class="cmp-s">100/150 · AL</div></div>
+<div class="cmp" onclick="sw('AMPX')"><div class="cmp-tk">AMPX</div><div class="cmp-nm">Amprius</div><div class="cmp-p">$15.97</div><div class="cmp-s">95/150 · AL</div></div>
+<div class="cmp" onclick="sw('EOSE')"><div class="cmp-tk">EOSE</div><div class="cmp-nm">Eos Energy</div><div class="cmp-p">$4.96</div><div class="cmp-s">78/150 · TUT</div></div>
+</div>
+<div class="sub-h">Savunma &amp; Uzay</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('RKLB')"><div class="cmp-tk">RKLB</div><div class="cmp-nm">Rocket Lab</div><div class="cmp-p">$68.45</div><div class="cmp-s">106/150 · AL</div></div>
+<div class="cmp" onclick="sw('PL')"><div class="cmp-tk">PL</div><div class="cmp-nm">Planet Labs</div><div class="cmp-p">$30.00</div><div class="cmp-s">102/150 · AL</div></div>
+<div class="cmp" onclick="sw('LASR')"><div class="cmp-tk">LASR</div><div class="cmp-nm">nLIGHT</div><div class="cmp-p">$60.70</div><div class="cmp-s">99/150 · AL</div></div>
+<div class="cmp" onclick="sw('OSS')"><div class="cmp-tk">OSS</div><div class="cmp-nm">One Stop Systems</div><div class="cmp-p">$7.65</div><div class="cmp-s">80/150 · TUT</div></div>
+<div class="cmp" onclick="sw('NLST')"><div class="cmp-tk">NLST</div><div class="cmp-nm">Netlist</div><div class="cmp-p">$1.53</div><div class="cmp-s">68/150 · DİKKATLİ</div></div>
+</div>
+<div class="sub-h">Yazılım &amp; Platform</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('RDDT')"><div class="cmp-tk">RDDT</div><div class="cmp-nm">Reddit</div><div class="cmp-p">$137.00</div><div class="cmp-s">104/150 · AL</div></div>
+<div class="cmp" onclick="sw('TEM')"><div class="cmp-tk">TEM</div><div class="cmp-nm">Tempus AI</div><div class="cmp-p">$47.33</div><div class="cmp-s">96/150 · AL</div></div>
+<div class="cmp" onclick="sw('FIG')"><div class="cmp-tk">FIG</div><div class="cmp-nm">Figma</div><div class="cmp-p">$21.46</div><div class="cmp-s">92/150 · TUT</div></div>
+<div class="cmp" onclick="sw('PATH')"><div class="cmp-tk">PATH</div><div class="cmp-nm">UiPath</div><div class="cmp-p">$11.24</div><div class="cmp-s">75/150 · TUT</div></div>
+</div>
+<div class="sub-h">Endüstriyel &amp; Test Ekipmanları</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('TER')"><div class="cmp-tk">TER</div><div class="cmp-nm">Teradyne</div><div class="cmp-p">$309.61</div><div class="cmp-s">101/150 · AL</div></div>
+<div class="cmp" onclick="sw('GLW')"><div class="cmp-tk">GLW</div><div class="cmp-nm">Corning</div><div class="cmp-p">$147.92</div><div class="cmp-s">88/150 · TUT</div></div>
+<div class="cmp" onclick="sw('TE')"><div class="cmp-tk">TE</div><div class="cmp-nm">TE Connectivity</div><div class="cmp-p">$208.82</div><div class="cmp-s">87/150 · TUT</div></div>
+<div class="cmp" onclick="sw('CAT')"><div class="cmp-tk">CAT</div><div class="cmp-nm">Caterpillar</div><div class="cmp-p">$717.55</div><div class="cmp-s">84/150 · TUT</div></div>
+</div>
+<div class="sub-h">Diğer</div>
+<div class="cmp-grid">
+<div class="cmp" onclick="sw('TSLA')"><div class="cmp-tk">TSLA</div><div class="cmp-nm">Tesla</div><div class="cmp-p">$366.69</div><div class="cmp-s">103/150 · TUT</div></div>
+<div class="cmp" onclick="sw('MSTR')"><div class="cmp-tk">MSTR</div><div class="cmp-nm">Strategy (BTC)</div><div class="cmp-p">$119.83</div><div class="cmp-s">76/150 · TUT</div></div>
+<div class="cmp" onclick="sw('PRE')"><div class="cmp-tk">PRE</div><div class="cmp-nm">Prenetics</div><div class="cmp-p">$19.68</div><div class="cmp-s">82/150 · TUT</div></div>
+<div class="cmp" onclick="sw('NEXT')"><div class="cmp-tk">NEXT</div><div class="cmp-nm">NextDecade</div><div class="cmp-p">$7.34</div><div class="cmp-s">58/150 · DİKKATLİ</div></div>
+</div>
+</div>
+
+<div class="section" id="cmp-picks">
+<h2 class="sec-h">En İyi 5 Seçim &amp; Portföy Önerisi</h2>
+<div class="card">
+<div class="card-t">1 Hisse Senaryosu — En Güçlü Tek Seçim</div>
+<div class="ar"><div class="ar-l">Seçim</div><div class="ar-v">NVDA (127/150)</div></div>
+<p style="margin-top:12px">AI çip pazarının tartışmasız lideri. $4.31T piyasa değerine rağmen büyüme hızı sektörün çok üzerinde. Blackwell Ultra ve Vera Rubin ürün yol haritası ile 2-3 yıllık görünürlük mevcut.</p>
+</div>
+<div class="card">
+<div class="card-t">3 Hisse Senaryosu — Dengeli Moonshot Portföy</div>
+<div class="ar"><div class="ar-l">Çekirdek (%50)</div><div class="ar-v">NVDA — AI altyapı lideri</div></div>
+<div class="ar"><div class="ar-l">Büyüme (%30)</div><div class="ar-v">MU — HBM bellek tekelci konumu, Forward P/E 4-6x</div></div>
+<div class="ar"><div class="ar-l">Yıldız (%20)</div><div class="ar-v">RKLB — Uzay ekonomisi, Neutron roket katalizörü</div></div>
+</div>
+<div class="card">
+<div class="card-t">5 Hisse Senaryosu — Çeşitlendirilmiş Moonshot</div>
+<div class="ar"><div class="ar-l">Çekirdek (%30)</div><div class="ar-v">NVDA — AI platform hakimiyeti</div></div>
+<div class="ar"><div class="ar-l">Değer (%20)</div><div class="ar-v">MU — En ucuz AI oyunu (Forward P/E ~5x)</div></div>
+<div class="ar"><div class="ar-l">Büyüme (%20)</div><div class="ar-v">MRVL — Özel AI çip + Nvidia ortaklığı</div></div>
+<div class="ar"><div class="ar-l">Temiz Enerji (%15)</div><div class="ar-v">BE — AI veri merkezi güç talebi + $6B backlog</div></div>
+<div class="ar"><div class="ar-l">Spekülatif (%15)</div><div class="ar-v">RKLB — Uzay ekonomisinin SpaceX alternatifi</div></div>
+</div>
+<div class="bl"><strong>Uyarı:</strong> Bu öneriler yatırım tavsiyesi değildir. Kendi araştırmanızı yapın ve risk toleransınıza göre pozisyon boyutlandırın.</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- BİREYSEL HİSSE PANELLERİ -->
+<!-- ══════════════════════════════════════════════════════ -->
+
+<!-- NVDA -->
+<div class="panel" id="p-NVDA">
+<div class="header-strip"><div class="hs-left"><h1>NVDA — NVIDIA Corporation</h1><div class="subtitle">Teknoloji · Yarı İletken · Piyasa Değeri: $4.31T</div></div><div class="hs-right"><div class="hs-price">$176.70</div><div class="hs-change up">+65% YoY Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">GÜÇLÜ AL</div></div><div class="vb-meta">Güven: Çok Yüksek<br><strong>Moonshot: 127/150</strong></div></div>
+<div class="section" id="exec-NVDA"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>NVIDIA, AI çip pazarının tartışmasız lideridir. FY2026 geliri $215.9B (+%65 YoY) ile rekor kırdı. Blackwell Ultra (H2 2026) ve Vera Rubin (2027) ürün yol haritası 2-3 yıllık büyüme görünürlüğü sağlıyor. Q1 FY2027 rehberliği $78B ile beklentileri aştı. Forward P/E ~21x büyüme hızına göre makul. Ana risk: Çin ihracat kısıtlamaları ve değerleme primi.</p>
+<div class="mg mg-4">
+<div class="m"><div class="m-label">Piyasa Değeri</div><div class="m-val">$4.31T</div></div>
+<div class="m"><div class="m-label">P/E (TTM)</div><div class="m-val">36x</div></div>
+<div class="m"><div class="m-label">Forward P/E</div><div class="m-val">21x</div></div>
+<div class="m"><div class="m-label">Gelir (FY26)</div><div class="m-val">$215.9B</div><div class="m-sub">+65% YoY</div></div>
+<div class="m"><div class="m-label">Brüt Marj</div><div class="m-val">73%</div></div>
+<div class="m"><div class="m-label">FCF (TTM)</div><div class="m-val">$60B+</div></div>
+<div class="m"><div class="m-label">Borç/Özsermaye</div><div class="m-val">0.17</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$276</div><div class="m-sub">38 analist, Strong Buy</div></div>
+</div></div>
+<div class="section" id="s5-NVDA"><h2 class="sec-h"><span class="sec-n">05</span>Moonshot Potansiyel Analizi — 127/150</h2>
+<div class="sb"><div class="sb-h"><span class="l">1. Pazar Büyüklüğü &amp; Penetrasyon</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">2. Gelir Büyüme İvmesi</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">3. Teknoloji &amp; İnovasyon</span><span class="v">10/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:100%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">4. Rekabetçi Pozisyon (MOAT)</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">5. Yönetim Kalitesi</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">6. Finansal Dayanıklılık</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">7. Kurumsal Sahiplik</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">8. Katalist Etkenler</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">9. Risk/Getiri Dengesi</span><span class="v">7/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:70%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">10. Sektörel &amp; Makro Uyum</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">11. Teknik Momentum</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">12. Değerleme Çekiciliği</span><span class="v">5/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:50%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">13. Ölçeklenebilirlik</span><span class="v">10/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:100%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">14. ESG &amp; Sürdürülebilirlik</span><span class="v">7/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:70%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">15. Tarihsel Analoji</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+</div>
+<div class="section" id="s6-NVDA"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$130</div><div class="sc-delta neg">-26%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$220</div><div class="sc-delta pos">+24%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$340</div><div class="sc-delta pos">+92%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+<div class="section" id="s7-NVDA"><h2 class="sec-h"><span class="sec-n">07</span>Red Flag Taraması</h2>
+<div class="flag-card"><h3>Red Flag Kontrol (14/16 Geçti)</h3><ul class="flag-list">
+<li><span class="fl-ok">&#10003;</span> Insider satışı kontrol altında</li>
+<li><span class="fl-ok">&#10003;</span> Short interest düşük (%1.1)</li>
+<li><span class="fl-ok">&#10003;</span> FCF güçlü pozitif</li>
+<li><span class="fl-ok">&#10003;</span> Borç/Özsermaye düşük (0.17)</li>
+<li><span class="fl-ok">&#10003;</span> Hisse seyreltme minimal</li>
+<li><span class="fl-ok">&#10003;</span> Gelir büyüme ivmesi güçlü</li>
+<li><span class="fl-ok">&#10003;</span> Marjlar genişliyor</li>
+<li><span class="fl-ok">&#10003;</span> Müşteri çeşitlendirmesi yeterli</li>
+<li><span class="fl-ok">&#10003;</span> Yönetim istikrarlı (Jensen Huang)</li>
+<li><span class="fl-ok">&#10003;</span> SEC soruşturması yok</li>
+<li><span class="fl-ok">&#10003;</span> Muhasebe endişesi yok</li>
+<li><span class="fl-ok">&#10003;</span> SBC makul seviyede</li>
+<li><span class="fl-ok">&#10003;</span> Rehberlik güçlü</li>
+<li><span class="fl-ok">&#10003;</span> Analist hedefleri yükseliyor</li>
+<li><span class="fl-fail">&#10007;</span> Değerleme primi yüksek (P/E 36x)</li>
+<li><span class="fl-fail">&#10007;</span> Çin ihracat kısıtlamaları riski</li>
+</ul></div></div>
+</div>
+
+<!-- MU -->
+<div class="panel" id="p-MU">
+<div class="header-strip"><div class="hs-left"><h1>MU — Micron Technology</h1><div class="subtitle">Teknoloji · Bellek/HBM · Piyasa Değeri: $413B</div></div><div class="hs-right"><div class="hs-price">$366.24</div><div class="hs-change up">+196% Q2 Gelir YoY</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">GÜÇLÜ AL</div></div><div class="vb-meta">Güven: Çok Yüksek<br><strong>Moonshot: 121/150</strong></div></div>
+<div class="section" id="exec-MU"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Micron, HBM (Yüksek Bant Genişlikli Bellek) pazarında kritik konumda. Q2 geliri +%196 YoY artışla olağanüstü büyüme sergiliyor. Forward P/E 4-6x ile AI sektöründeki en ucuz hisse. HBM4 kapasitesi tamamen dolu, Nvidia Vera Rubin onaylı tedarikçi. Net gelir +%771 YoY. $20B sermaye yatırımı planı büyüme kararlılığını gösteriyor.</p>
+<div class="mg mg-4">
+<div class="m"><div class="m-label">Piyasa Değeri</div><div class="m-val">$413B</div></div>
+<div class="m"><div class="m-label">P/E (TTM)</div><div class="m-val">17x</div></div>
+<div class="m"><div class="m-label">Forward P/E</div><div class="m-val">~5x</div></div>
+<div class="m"><div class="m-label">Q2 Gelir Büyüme</div><div class="m-val pos">+196%</div></div>
+<div class="m"><div class="m-label">Net Gelir Büyüme</div><div class="m-val pos">+771%</div></div>
+<div class="m"><div class="m-label">Brüt Marj</div><div class="m-val">~40%</div></div>
+<div class="m"><div class="m-label">CapEx Planı</div><div class="m-val">$20B</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$450+</div><div class="m-sub">93% Buy</div></div>
+</div></div>
+<div class="section" id="s5-MU"><h2 class="sec-h"><span class="sec-n">05</span>Moonshot Skoru — 121/150</h2>
+<div class="sb"><div class="sb-h"><span class="l">1. Pazar Büyüklüğü</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">2. Gelir Büyüme</span><span class="v">10/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:100%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">3. Teknoloji</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">4. MOAT</span><span class="v">7/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:70%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">5. Yönetim</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">6. Finansal</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">7. Kurumsal</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">8. Katalist</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">9. Risk/Getiri</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">10. Makro Uyum</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">11. Teknik</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">12. Değerleme</span><span class="v">9/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:90%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">13. Ölçeklenebilirlik</span><span class="v">8/10</span></div><div class="sb-track"><div class="sb-fill hi" style="width:80%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">14. ESG</span><span class="v">6/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:60%"></div></div></div>
+<div class="sb"><div class="sb-h"><span class="l">15. Analoji</span><span class="v">7/10</span></div><div class="sb-track"><div class="sb-fill md" style="width:70%"></div></div></div>
+</div>
+<div class="section" id="s6-MU"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$250</div><div class="sc-delta neg">-32%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$450</div><div class="sc-delta pos">+23%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$650</div><div class="sc-delta pos">+78%</div><div class="sc-prob">Olasılık: %30</div></div>
+</div></div>
+</div>
+
+<!-- MRVL -->
+<div class="panel" id="p-MRVL">
+<div class="header-strip"><div class="hs-left"><h1>MRVL — Marvell Technology</h1><div class="subtitle">Teknoloji · Özel AI Çip · Piyasa Değeri: $94B</div></div><div class="hs-right"><div class="hs-price">$106.98</div><div class="hs-change up">+42% FY26 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">GÜÇLÜ AL</div></div><div class="vb-meta">Güven: Yüksek<br><strong>Moonshot: 118/150</strong></div></div>
+<div class="section" id="exec-MRVL"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Marvell, özel AI çip tasarımı ve veri merkezi bağlantı çözümlerinde hızla büyüyen bir lider. Nvidia'nın $2B stratejik yatırımı ve NVLink Fusion ortaklığı devasa bir katalizör. FY2026 geliri rekor $8.2B (+%42). PEG oranı 0.62 ile değerleme çekici. Bulut devleri (Amazon, Google, Microsoft) için özel AI silikon tasarımı en güçlü büyüme motoru.</p>
+<div class="mg mg-4">
+<div class="m"><div class="m-label">Piyasa Değeri</div><div class="m-val">$94B</div></div>
+<div class="m"><div class="m-label">P/E (TTM)</div><div class="m-val">28x</div></div>
+<div class="m"><div class="m-label">PEG Oranı</div><div class="m-val pos">0.62</div></div>
+<div class="m"><div class="m-label">Gelir (FY26)</div><div class="m-val">$8.2B</div><div class="m-sub">+42% YoY</div></div>
+<div class="m"><div class="m-label">Nvidia Yatırımı</div><div class="m-val">$2B</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$140</div><div class="m-sub">22/27 Buy</div></div>
+</div></div>
+<div class="section" id="s6-MRVL"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$80</div><div class="sc-delta neg">-25%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$140</div><div class="sc-delta pos">+31%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$200</div><div class="sc-delta pos">+87%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- AMD -->
+<div class="panel" id="p-AMD">
+<div class="header-strip"><div class="hs-left"><h1>AMD — Advanced Micro Devices</h1><div class="subtitle">Teknoloji · CPU/GPU/AI · Piyasa Değeri: $355B</div></div><div class="hs-right"><div class="hs-price">$217.50</div><div class="hs-change up">+34% Q4 Gelir YoY</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">GÜÇLÜ AL</div></div><div class="vb-meta">Güven: Yüksek<br><strong>Moonshot: 117/150</strong></div></div>
+<div class="section" id="exec-AMD"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>AMD, veri merkezi CPU ve AI hızlandırıcı pazarında NVIDIA'nın en güçlü rakibi. OpenAI anlaşması (6GW AMD Instinct GPU) oyun değiştirici. Instinct MI350 (CDNA 4, 3nm) seri üretime geçti. Q4 2025 EPS beklentiyi %23 aştı. Veri merkezi geliri rekor $5.4B. Forward P/E 30x hala büyüme hızına göre makul.</p>
+<div class="mg mg-4">
+<div class="m"><div class="m-label">Piyasa Değeri</div><div class="m-val">$355B</div></div>
+<div class="m"><div class="m-label">Forward P/E</div><div class="m-val">30x</div></div>
+<div class="m"><div class="m-label">EV/EBITDA</div><div class="m-val">44x</div></div>
+<div class="m"><div class="m-label">Gelir (TTM)</div><div class="m-val">$34.6B</div></div>
+<div class="m"><div class="m-label">FCF (TTM)</div><div class="m-val">$5.7B</div></div>
+<div class="m"><div class="m-label">Brüt Marj</div><div class="m-val">52.5%</div></div>
+<div class="m"><div class="m-label">Borç/Özsermaye</div><div class="m-val">0.06</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$290</div><div class="m-sub">Yüksek: $365</div></div>
+</div></div>
+<div class="section" id="s6-AMD"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$160</div><div class="sc-delta neg">-26%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$280</div><div class="sc-delta pos">+29%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$400</div><div class="sc-delta pos">+84%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- BE -->
+<div class="panel" id="p-BE">
+<div class="header-strip"><div class="hs-left"><h1>BE — Bloom Energy</h1><div class="subtitle">Enerji · Yakıt Hücresi · Piyasa Değeri: $38B</div></div><div class="hs-right"><div class="hs-price">$135.58</div><div class="hs-change up">+37% FY25 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta-Yüksek<br><strong>Moonshot: 108/150</strong></div></div>
+<div class="section" id="exec-BE"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Bloom Energy, AI veri merkezleri için temiz güç çözümlerinde kritik konumda. AEP ile $2.65B anlaşması (1GW), Brookfield ile $5B AI altyapı ortaklığı. Backlog ~$6B (+%140 YoY). FY2026 rehberliği $3.1-3.3B gelir (+%50+). Riskler: Yüksek borç (D/E 3.54), henüz net zarar.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$2.02B</div></div>
+<div class="m"><div class="m-label">FY26 Rehberlik</div><div class="m-val">$3.1-3.3B</div></div>
+<div class="m"><div class="m-label">Backlog</div><div class="m-val">~$6B</div></div>
+</div></div>
+<div class="section" id="s6-BE"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$80</div><div class="sc-delta neg">-41%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$170</div><div class="sc-delta pos">+25%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$280</div><div class="sc-delta pos">+107%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- RKLB -->
+<div class="panel" id="p-RKLB">
+<div class="header-strip"><div class="hs-left"><h1>RKLB — Rocket Lab USA</h1><div class="subtitle">Sanayi · Uzay Fırlatma · Piyasa Değeri: $37B</div></div><div class="hs-right"><div class="hs-price">$68.45</div><div class="hs-change up">+38% FY25 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta-Yüksek<br><strong>Moonshot: 106/150</strong></div></div>
+<div class="section" id="exec-RKLB"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Rocket Lab, SpaceX'in ardından en başarılı özel uzay fırlatma şirketi. $816M SDA sözleşmesi (en büyük tek sipariş), $1.85B backlog. Gelir $602M (+%38). Neutron roketi Q4 2026'da debut yapacak — bu en büyük katalizör. Henüz kârsız (-$198M FY zarar) ancak uzay ekonomisinin büyüme potansiyeli muazzam.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$602M</div></div>
+<div class="m"><div class="m-label">Backlog</div><div class="m-val">$1.85B</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$90</div><div class="m-sub">10 Buy / 5 Hold</div></div>
+</div></div>
+<div class="section" id="s6-RKLB"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$40</div><div class="sc-delta neg">-42%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$90</div><div class="sc-delta pos">+31%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$150</div><div class="sc-delta pos">+119%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- RDDT -->
+<div class="panel" id="p-RDDT">
+<div class="header-strip"><div class="hs-left"><h1>RDDT — Reddit</h1><div class="subtitle">İletişim · Sosyal Platform · Piyasa Değeri: $26B</div></div><div class="hs-right"><div class="hs-price">$137.00</div><div class="hs-change up">+69% FY25 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta-Yüksek<br><strong>Moonshot: 104/150</strong></div></div>
+<div class="section" id="exec-RDDT"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Reddit, ilk kârlı yılını tamamladı (FY2025: $530M net gelir). Gelir +%69 ile $2.2B'a ulaştı. AI veri lisanslama (Google, OpenAI) güçlü büyüme motoru. ATH'den %52 düşüşte, değerleme daha cazip. P/E 52x ama forward ~34x. FTC soruşturma riski mevcut.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$2.2B</div></div>
+<div class="m"><div class="m-label">Net Gelir</div><div class="m-val">$530M</div></div>
+<div class="m"><div class="m-label">Forward P/E</div><div class="m-val">~34x</div></div>
+</div></div>
+<div class="section" id="s6-RDDT"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$90</div><div class="sc-delta neg">-34%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$180</div><div class="sc-delta pos">+31%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$300</div><div class="sc-delta pos">+119%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- TSLA -->
+<div class="panel" id="p-TSLA">
+<div class="header-strip"><div class="hs-left"><h1>TSLA — Tesla</h1><div class="subtitle">Otomotiv · EV/Enerji/AI · Piyasa Değeri: $1.37T</div></div><div class="hs-right"><div class="hs-price">$366.69</div><div class="hs-change down">Q1 Teslimat Kaçırma</div></div></div>
+<div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 103/150</strong></div></div>
+<div class="section" id="exec-TSLA"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Tesla, EV pazarının öncüsü olmaya devam ediyor ancak kısa vadeli zorluklar mevcut. Q1 teslimat 358K (beklenti 366K), 50K araç envanter birikimi. 50 ve 200 günlük hareketli ortalamaların altında işlem görüyor (teknik zayıf). Cybercab üretim lansmanı ve robotaksi genişlemesi en önemli katalizörler. Uzun vadeli AI/otonom sürüş potansiyeli güçlü ancak kısa vadede temkinli yaklaşım uygun.</p>
+<div class="mg">
+<div class="m"><div class="m-label">Piyasa Değeri</div><div class="m-val">$1.37T</div></div>
+<div class="m"><div class="m-label">Q1 Teslimat</div><div class="m-val warn">358K</div><div class="m-sub">Beklenti: 366K</div></div>
+<div class="m"><div class="m-label">Analist Konsensüs</div><div class="m-val">Hold</div></div>
+</div></div>
+<div class="section" id="s6-TSLA"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$200</div><div class="sc-delta neg">-45%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$350</div><div class="sc-delta neg">-5%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$550</div><div class="sc-delta pos">+50%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- PL -->
+<div class="panel" id="p-PL">
+<div class="header-strip"><div class="hs-left"><h1>PL — Planet Labs</h1><div class="subtitle">Teknoloji · Uydu Görüntüleme · Piyasa Değeri: $10B</div></div><div class="hs-right"><div class="hs-price">$30.00</div><div class="hs-change up">+1000% 12 Ay</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 102/150</strong></div></div>
+<div class="section" id="exec-PL"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Planet Labs, 12 ayda ~%1000 yükseliş gösterdi. İlk kez düzeltilmiş EBITDA ve FCF pozitif. $900M backlog (+%79 YoY). $151B MDA SHIELD aracı dahil büyük devlet sözleşmeleri. Hala GAAP kârsız ancak büyüme hızı ve backlog genişlemesi güçlü.</p>
+<div class="mg">
+<div class="m"><div class="m-label">Backlog</div><div class="m-val">$900M</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$33</div><div class="m-sub">7 Buy / 3 Hold</div></div>
+</div></div>
+<div class="section" id="s6-PL"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$18</div><div class="sc-delta neg">-40%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$38</div><div class="sc-delta pos">+27%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$65</div><div class="sc-delta pos">+117%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- TER -->
+<div class="panel" id="p-TER">
+<div class="header-strip"><div class="hs-left"><h1>TER — Teradyne</h1><div class="subtitle">Teknoloji · Test Ekipmanları · Piyasa Değeri: $48.5B</div></div><div class="hs-right"><div class="hs-price">$309.61</div><div class="hs-change up">+61% YTD</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Yüksek<br><strong>Moonshot: 101/150</strong></div></div>
+<div class="section" id="exec-TER"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Teradyne, AI çip test pazarının lideri. Gelirlerinin %60+'ı AI odaklı test ekipmanlarından. Q4 EPS beklentiyi %32 aştı. Q1 2026 rehberliği konsensüsün çok üzerinde. Güçlü bilanço (D/E 0.10). Kazanç raporu 28 Nisan'da.</p>
+<div class="mg">
+<div class="m"><div class="m-label">Borç/Özsermaye</div><div class="m-val pos">0.10</div></div>
+<div class="m"><div class="m-label">AI Gelir Payı</div><div class="m-val">60%+</div></div>
+<div class="m"><div class="m-label">YTD Performans</div><div class="m-val pos">+61%</div></div>
+</div></div>
+<div class="section" id="s6-TER"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$220</div><div class="sc-delta neg">-29%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$380</div><div class="sc-delta pos">+23%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$500</div><div class="sc-delta pos">+61%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- VST -->
+<div class="panel" id="p-VST">
+<div class="header-strip"><div class="hs-left"><h1>VST — Vistra Corp</h1><div class="subtitle">Enerji · Nükleer/Doğal Gaz · Piyasa Değeri: $52.4B</div></div><div class="hs-right"><div class="hs-price">$149.45</div><div class="hs-change up">Nükleer PPA Anlaşmaları</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta-Yüksek<br><strong>Moonshot: 100/150</strong></div></div>
+<div class="section" id="exec-VST"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Vistra, Meta ve Amazon ile 20 yıllık nükleer PPA anlaşmaları ile AI veri merkezi güç talebinden doğrudan faydalanıyor. 2026 EBITDA rehberliği $6.8-7.6B. Tüm analistler Strong Buy. Hedef ~$232. Riskler: Ağır insider satışı, 50/200 günlük ortalamaların altında, Q4 EPS beklentiyi kaçırdı.</p>
+<div class="mg">
+<div class="m"><div class="m-label">EBITDA Rehberlik</div><div class="m-val">$6.8-7.6B</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$232</div></div>
+<div class="m"><div class="m-label">Konsensüs</div><div class="m-val pos">Strong Buy</div></div>
+</div></div>
+<div class="section" id="s6-VST"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$100</div><div class="sc-delta neg">-33%</div><div class="sc-prob">Olasılık: %20</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$200</div><div class="sc-delta pos">+34%</div><div class="sc-prob">Olasılık: %55</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$330</div><div class="sc-delta pos">+121%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- LASR -->
+<div class="panel" id="p-LASR">
+<div class="header-strip"><div class="hs-left"><h1>LASR — nLIGHT</h1><div class="subtitle">Teknoloji · Savunma Lazerleri · Piyasa Değeri: $3.4B</div></div><div class="hs-right"><div class="hs-price">$60.70</div><div class="hs-change up">+71% Q4 Gelir YoY</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 99/150</strong></div></div>
+<div class="section" id="exec-LASR"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>nLIGHT, savunma lazer teknolojisine pivotla güçlü büyüme kaydediyor. Havacılık &amp; Savunma geliri rekor (+%60 YoY). 70kW lazer silah sistemi sergilendi. Q4 gelir +%71 YoY. Hala kârsız ancak savunma sektörü talebi yapısal. Son 90 günde $9.2M insider satışı dikkat çekici.</p>
+<div class="mg">
+<div class="m"><div class="m-label">Q4 Gelir Büyüme</div><div class="m-val pos">+71%</div></div>
+<div class="m"><div class="m-label">A&amp;D Gelir Büyüme</div><div class="m-val pos">+60%</div></div>
+<div class="m"><div class="m-label">Konsensüs</div><div class="m-val">Strong Buy</div></div>
+</div></div>
+<div class="section" id="s6-LASR"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$35</div><div class="sc-delta neg">-42%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$80</div><div class="sc-delta pos">+32%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$130</div><div class="sc-delta pos">+114%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- AAOI -->
+<div class="panel" id="p-AAOI">
+<div class="header-strip"><div class="hs-left"><h1>AAOI — Applied Optoelectronics</h1><div class="subtitle">Teknoloji · Fiber Optik · Piyasa Değeri: $7.4B</div></div><div class="hs-right"><div class="hs-price">$112.59</div><div class="hs-change up">+83% FY25 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 98/150</strong></div></div>
+<div class="section" id="exec-AAOI"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>AAOI, AI veri merkezi optik transceiver pazarında hızla büyüyor. &gt;$200M'lik hyperscaler siparişi (1.6T transceiver), $150M fabrika genişlemesi. FY2025 gelir +%83. 2026 hedefi &gt;$1B gelir. Short interest %13.68 ile yüksek — potansiyel squeeze. Henüz kârsız ancak Q2 2026'da EPS pozitife dönmesi bekleniyor.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$456M</div><div class="m-sub">+83% YoY</div></div>
+<div class="m"><div class="m-label">FY26 Hedef</div><div class="m-val">&gt;$1B</div></div>
+<div class="m"><div class="m-label">Short Interest</div><div class="m-val warn">13.7%</div></div>
+</div></div>
+<div class="section" id="s6-AAOI"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$60</div><div class="sc-delta neg">-47%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$140</div><div class="sc-delta pos">+24%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$220</div><div class="sc-delta pos">+95%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- TEM -->
+<div class="panel" id="p-TEM">
+<div class="header-strip"><div class="hs-left"><h1>TEM — Tempus AI</h1><div class="subtitle">Sağlık · AI Diagnostik · Piyasa Değeri: $8.5B</div></div><div class="hs-right"><div class="hs-price">$47.33</div><div class="hs-change up">+83% FY25 Gelir</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 96/150</strong></div></div>
+<div class="section" id="exec-TEM"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Tempus AI, sağlık sektöründe AI diagnostik ve veri analitiği lideri. Gelir +%83 büyüme. Merck stratejik ortaklığı. Kârsız (EPS -$0.30) ancak hızlı büyüme sürüyor. Yüksek short interest (%18) hem risk hem de squeeze potansiyeli. Borç yüksek (D/E 2.45).</p>
+<div class="mg">
+<div class="m"><div class="m-label">Short Interest</div><div class="m-val neg">18%</div></div>
+<div class="m"><div class="m-label">Analist Hedef</div><div class="m-val">$76</div><div class="m-sub">+80% potansiyel</div></div>
+<div class="m"><div class="m-label">Borç/Özsermaye</div><div class="m-val neg">2.45</div></div>
+</div></div>
+<div class="section" id="s6-TEM"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$25</div><div class="sc-delta neg">-47%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$65</div><div class="sc-delta pos">+37%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$120</div><div class="sc-delta pos">+154%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- AMPX -->
+<div class="panel" id="p-AMPX">
+<div class="header-strip"><div class="hs-left"><h1>AMPX — Amprius Technologies</h1><div class="subtitle">Sanayi · Silikon Anot Batarya · Piyasa Değeri: $2.21B</div></div><div class="hs-right"><div class="hs-price">$15.97</div><div class="hs-change up">3x FY25 Gelir Artışı</div></div></div>
+<div class="verdict-banner"><div><div class="vb-label">Tavsiye</div><div class="vb-text">AL</div></div><div class="vb-meta">Güven: Orta<br><strong>Moonshot: 95/150</strong></div></div>
+<div class="section" id="exec-AMPX"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Amprius, yüksek enerji yoğunluklu silikon anot batarya teknolojisinde lider. 2025 geliri 3x artışla $73M. İlk EBITDA pozitif çeyreği (Q4 2025). $21M Çin EV siparişi, savunma Replicator programı talebi. 2026 rehberliği &gt;$125M. 500 Wh/kg SiMaxx platformu endüstrinin en yüksek enerji yoğunluğu.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$73M</div><div class="m-sub">3x artış</div></div>
+<div class="m"><div class="m-label">FY26 Rehberlik</div><div class="m-val">&gt;$125M</div></div>
+<div class="m"><div class="m-label">Konsensüs</div><div class="m-val">Strong Buy</div><div class="m-sub">Hedef: $20</div></div>
+</div></div>
+<div class="section" id="s6-AMPX"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$8</div><div class="sc-delta neg">-50%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$22</div><div class="sc-delta pos">+38%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$40</div><div class="sc-delta pos">+150%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- FIG -->
+<div class="panel" id="p-FIG">
+<div class="header-strip"><div class="hs-left"><h1>FIG — Figma</h1><div class="subtitle">Teknoloji · Tasarım SaaS · Piyasa Değeri: $11.1B</div></div><div class="hs-right"><div class="hs-price">$21.46</div><div class="hs-change down">-82% ATH'den</div></div></div>
+<div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Güven: Düşük-Orta<br><strong>Moonshot: 92/150</strong></div></div>
+<div class="section" id="exec-FIG"><h2 class="sec-h"><span class="sec-n">00</span>Yönetici Özeti</h2>
+<p>Figma, işbirlikçi tasarım platformu lideri. FY2025 gelir $1.06B (+%41), brüt marj %82, NRR %136 ile güçlü metrikler. Ancak IPO'dan bu yana %82 düşüş (CEO $112M+ insider satışı), hala kârsız (işletme zararı -$226M). AI tasarım araçları rekabet baskısı. İşletme nakit akışı pozitif ($250M) umut verici ancak kısa vadede dikkatli yaklaşım gerekiyor.</p>
+<div class="mg">
+<div class="m"><div class="m-label">FY25 Gelir</div><div class="m-val">$1.06B</div><div class="m-sub">+41% YoY</div></div>
+<div class="m"><div class="m-label">Brüt Marj</div><div class="m-val">82%</div></div>
+<div class="m"><div class="m-label">NRR</div><div class="m-val pos">136%</div></div>
+</div></div>
+<div class="section" id="s6-FIG"><h2 class="sec-h"><span class="sec-n">06</span>1 Yıllık Fiyat Tahmini</h2>
+<div class="scen">
+<div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$15</div><div class="sc-delta neg">-30%</div><div class="sc-prob">Olasılık: %25</div></div>
+<div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$30</div><div class="sc-delta pos">+40%</div><div class="sc-prob">Olasılık: %50</div></div>
+<div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$55</div><div class="sc-delta pos">+156%</div><div class="sc-prob">Olasılık: %25</div></div>
+</div></div>
+</div>
+
+<!-- Kalan hisseler için kısa paneller -->
+<!-- GLW --><div class="panel" id="p-GLW"><div class="header-strip"><div class="hs-left"><h1>GLW — Corning</h1><div class="subtitle">Teknoloji · Cam/Fiber Optik · $127B</div></div><div class="hs-right"><div class="hs-price">$147.92</div><div class="hs-change up">+14% Q4 Gelir</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 88/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Corning, $6B Meta AI fiber anlaşması ile güçlü katalizöre sahip. Q4 gelir +%14 YoY. P/E 81x ile pahalı. Insider satışları ($32.6M son 3 ay) dikkat çekici. AI fiber talebi yapısal büyüme sağlıyor ancak mevcut değerleme yüksek.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$110</div><div class="sc-delta neg">-26%</div><div class="sc-prob">%20</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$165</div><div class="sc-delta pos">+12%</div><div class="sc-prob">%55</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$220</div><div class="sc-delta pos">+49%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- TE --><div class="panel" id="p-TE"><div class="header-strip"><div class="hs-left"><h1>TE — TE Connectivity</h1><div class="subtitle">Sanayi · Konnektör · $61.3B</div></div><div class="hs-right"><div class="hs-price">$208.82</div><div class="hs-change up">AI Gelir +70%</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 87/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>TE Connectivity, AI veri merkezi konnektör gelirinde +%70 YoY büyüme. Rekor sipariş girişi $5.1B. Güçlü bilanço. Analist hedefi $275. Teknik olarak yükseliş trendinde (her iki MA üzerinde). Stabil büyüme hissesi, moonshot değil.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$170</div><div class="sc-delta neg">-19%</div><div class="sc-prob">%20</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$230</div><div class="sc-delta pos">+10%</div><div class="sc-prob">%55</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$290</div><div class="sc-delta pos">+39%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- MKSI --><div class="panel" id="p-MKSI"><div class="header-strip"><div class="hs-left"><h1>MKSI — MKS Instruments</h1><div class="subtitle">Teknoloji · Yarı İletken Ekipman · $14B</div></div><div class="hs-right"><div class="hs-price">$213.00</div><div class="hs-change down">RSI ~34 Aşırı Satım</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 86/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>MKS Instruments, fotonik ve yarı iletken proses ekipmanları üreticisi. Forward P/E 19x makul. Short interest %5.7 ile orta seviye. Atotech entegrasyonu tamamlandı. RSI ~34 ile aşırı satım bölgesine yakın — potansiyel dip fırsatı. AI/fotonik katalizörleri güçlü ancak kısa vadeli makro belirsizlik mevcut.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$150</div><div class="sc-delta neg">-30%</div><div class="sc-prob">%20</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$260</div><div class="sc-delta pos">+22%</div><div class="sc-prob">%55</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$340</div><div class="sc-delta pos">+60%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- CAT --><div class="panel" id="p-CAT"><div class="header-strip"><div class="hs-left"><h1>CAT — Caterpillar</h1><div class="subtitle">Sanayi · Ağır Ekipman · $334B</div></div><div class="hs-right"><div class="hs-price">$717.55</div><div class="hs-change up">Rekor Gelir</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 84/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Caterpillar, rekor $67.6B FY2025 geliri ile güçlü. $51B iş defteri 18-24 aylık görünürlük sağlıyor. AI veri merkezi güç talebi yeni büyüme motoru. Ancak ~$2.6B tarife maliyeti riski, P/E 40x ile yüksek değerleme, ve %4 gelir büyümesi moonshot potansiyelini sınırlıyor. Stabil temettü hissesi.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$550</div><div class="sc-delta neg">-23%</div><div class="sc-prob">%25</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$750</div><div class="sc-delta pos">+5%</div><div class="sc-prob">%50</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$950</div><div class="sc-delta pos">+32%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- PRE --><div class="panel" id="p-PRE"><div class="header-strip"><div class="hs-left"><h1>PRE — Prenetics Global</h1><div class="subtitle">Sağlık · Supplement/Genomik · $332M</div></div><div class="hs-right"><div class="hs-price">$19.68</div><div class="hs-change up">+480% Gelir YoY</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 82/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Prenetics, IM8 supplement markası (David Beckham ortak) ile gelirde +%480 patlama. FY2025 gelir $92.4M, 2026 rehberliği $180-200M. Borçsuz, ~$171M likidite. Hedef $31.67 (2 analist, Strong Buy). Küçük piyasa değeri ve sınırlı analist kapsamı riskli.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$10</div><div class="sc-delta neg">-49%</div><div class="sc-prob">%25</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$25</div><div class="sc-delta pos">+27%</div><div class="sc-prob">%50</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$45</div><div class="sc-delta pos">+129%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- OSS --><div class="panel" id="p-OSS"><div class="header-strip"><div class="hs-left"><h1>OSS — One Stop Systems</h1><div class="subtitle">Teknoloji · Savunma Edge Computing · $189M</div></div><div class="hs-right"><div class="hs-price">$7.65</div><div class="hs-change up">Rekor Marjlar</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 80/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>OSS, savunma edge computing pivotundan güçlü faydalanıyor. Rekor %58.5 brüt marj, art arda çeyreklik kâr. Borçsuz, $31.2M nakit. P/E ~40x. Birden fazla savunma sözleşmesi kazanıldı. 3 analist Strong Buy, hedef $8-10. Küçük piyasa değeri ($189M) likidite riski taşıyor.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$5</div><div class="sc-delta neg">-35%</div><div class="sc-prob">%25</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$10</div><div class="sc-delta pos">+31%</div><div class="sc-prob">%50</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$16</div><div class="sc-delta pos">+109%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- EOSE --><div class="panel" id="p-EOSE"><div class="header-strip"><div class="hs-left"><h1>EOSE — Eos Energy Enterprises</h1><div class="subtitle">Enerji · Çinko Batarya · $1.8B</div></div><div class="hs-right"><div class="hs-price">$4.96</div><div class="hs-change up">+700% Q4 Gelir YoY</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 78/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Eos Energy, çinko bazlı grid-ölçek enerji depolama geliştiriyor. Q4 gelir +%700 YoY ancak beklentileri kaçırdı. Brüt marj -%126 (hala derin negatif). $701.5M iş defteri, FY2026 rehberliği $300-400M. Yeni Indensity ürünü umut verici. Çin lityum tarifelerinden avantaj. Ancak negatif özsermaye ve büyük kayıplar çok riskli.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$2</div><div class="sc-delta neg">-60%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$7</div><div class="sc-delta pos">+41%</div><div class="sc-prob">%45</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$15</div><div class="sc-delta pos">+202%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- MSTR --><div class="panel" id="p-MSTR"><div class="header-strip"><div class="hs-left"><h1>MSTR — Strategy (MicroStrategy)</h1><div class="subtitle">Teknoloji · Bitcoin Hazinesi · $47B</div></div><div class="hs-right"><div class="hs-price">$119.83</div><div class="hs-change down">-23.8% YTD</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 76/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Strategy (eski MicroStrategy), ~762,099 BTC tutan (%3.4 toplam arz) bir Bitcoin hazine şirketi. Teknik olarak death cross (bearish). ABD'nin en çok açığa satılan hissesi (~%14 piyasa değeri). Aşırı fiyat dağılımı ($54-$705 hedef aralığı). Bitcoin fiyatına %100 bağımlı — BTC yükselirse güçlü performans, düşerse ağır kayıp.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$60</div><div class="sc-delta neg">-50%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$150</div><div class="sc-delta pos">+25%</div><div class="sc-prob">%40</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$300</div><div class="sc-delta pos">+150%</div><div class="sc-prob">%30</div></div></div></div></div>
+
+<!-- PATH --><div class="panel" id="p-PATH"><div class="header-strip"><div class="hs-left"><h1>PATH — UiPath</h1><div class="subtitle">Teknoloji · RPA/AI Otomasyon · $5.9B</div></div><div class="hs-right"><div class="hs-price">$11.24</div><div class="hs-change up">İlk GAAP Kâr</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Tavsiye</div><div class="vb-text">TUT</div></div><div class="vb-meta">Moonshot: 75/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>UiPath, robotik süreç otomasyonu (RPA) ve agentic AI alanında faaliyet gösteriyor. İlk GAAP kârlılığa ulaştı. Gelir +%13 ile $1.61B. Çok yüksek short interest (%23-26, battleground) hem risk hem fırsat. Hold konsensüs. Agentic AI benimsenmesi ana büyüme hikayesi ancak rekabet yoğun (Microsoft Power Automate).</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$7</div><div class="sc-delta neg">-38%</div><div class="sc-prob">%25</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$14</div><div class="sc-delta pos">+25%</div><div class="sc-prob">%50</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$24</div><div class="sc-delta pos">+113%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- NLST --><div class="panel" id="p-NLST"><div class="header-strip"><div class="hs-left"><h1>NLST — Netlist</h1><div class="subtitle">Teknoloji · Patent/Bellek · $500M</div></div><div class="hs-right"><div class="hs-price">$1.53</div><div class="hs-change up">+121% Q4 Gelir</div></div></div><div class="verdict-banner caution"><div><div class="vb-label">Tavsiye</div><div class="vb-text">DİKKATLİ TUT</div></div><div class="vb-meta">Moonshot: 68/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Netlist, Samsung'dan $421M toplam tazminat kazandığı patent dava şirketi. Q4 gelir +%121 YoY ($75.7M). ITC davası beklemede. Hala kârsız ama kayıplar daralıyor. 1 analist, hedef $2.04. Spekülatif — dava sonuçlarına %100 bağımlı.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$0.80</div><div class="sc-delta neg">-48%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$2.00</div><div class="sc-delta pos">+31%</div><div class="sc-prob">%45</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$5.00</div><div class="sc-delta pos">+227%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- POET --><div class="panel" id="p-POET"><div class="header-strip"><div class="hs-left"><h1>POET — POET Technologies</h1><div class="subtitle">Teknoloji · Fotonik · $540M</div></div><div class="hs-right"><div class="hs-price">$6.26</div><div class="hs-change down">Gelir Öncesi Aşama</div></div></div><div class="verdict-banner caution"><div><div class="vb-label">Tavsiye</div><div class="vb-text">DİKKATLİ TUT</div></div><div class="vb-meta">Moonshot: 66/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>POET Technologies, optik entegre devre (photonics) platformu geliştiriyor. $5.6M ilk üretim siparişleri alındı. Ancak $430M nakit artırımı ile %53 hisse seyreltmesi ciddi risk. 2-3 analist Buy, hedef $7.30-7.80. Erken aşama, yüksek risk/yüksek getiri profili.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$3</div><div class="sc-delta neg">-52%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$8</div><div class="sc-delta pos">+28%</div><div class="sc-prob">%45</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$15</div><div class="sc-delta pos">+140%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- ALMU --><div class="panel" id="p-ALMU"><div class="header-strip"><div class="hs-left"><h1>ALMU — Aeluma</h1><div class="subtitle">Teknoloji · Bileşik Yarı İletken · $242M</div></div><div class="hs-right"><div class="hs-price">$13.57</div><div class="hs-change up">+408% FY25 Gelir</div></div></div><div class="verdict-banner caution"><div><div class="vb-label">Tavsiye</div><div class="vb-text">DİKKATLİ TUT</div></div><div class="vb-meta">Moonshot: 62/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>Aeluma, AI, savunma, AR/VR ve kuantum için bileşik yarı iletken geliştiren erken aşama şirket. FY2025 gelir +%408 ama sadece $4.67M. CEO ağır hisse satışı (19 satış, 0 alış). NASA kuantum sözleşmesi umut verici. $38.6M nakit güçlü ama mikro gelir seviyesi ile çok spekülatif.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$7</div><div class="sc-delta neg">-48%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$16</div><div class="sc-delta pos">+18%</div><div class="sc-prob">%45</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$30</div><div class="sc-delta pos">+121%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- NEXT --><div class="panel" id="p-NEXT"><div class="header-strip"><div class="hs-left"><h1>NEXT — NextDecade Corp</h1><div class="subtitle">Enerji · LNG Geliştirme · $1.4B</div></div><div class="hs-right"><div class="hs-price">$7.34</div><div class="hs-change up">FERC Onayı</div></div></div><div class="verdict-banner caution"><div><div class="vb-label">Tavsiye</div><div class="vb-text">DİKKATLİ TUT</div></div><div class="vb-meta">Moonshot: 58/150</div></div><div class="section"><h2 class="sec-h">Yönetici Özeti</h2><p>NextDecade, Rio Grande LNG tesisi geliştiren gelir öncesi şirket. FERC Train 4-5 inşaat onayı alındı. İlk LNG üretimi 2027 H1 bekleniyor. Hold konsensüs, hedef $7-9. Insider alışı ($505K, nadir pozitif sinyal). Uzun vadeli doğal gaz/LNG talebine bağlı. Gelir yok, yüksek proje riski.</p></div><div class="section"><h2 class="sec-h">1 Yıllık Tahmin</h2><div class="scen"><div class="sc bear"><div class="sc-label">AYISAL</div><div class="sc-price">$4</div><div class="sc-delta neg">-45%</div><div class="sc-prob">%30</div></div><div class="sc base"><div class="sc-label">TEMEL</div><div class="sc-price">$9</div><div class="sc-delta pos">+23%</div><div class="sc-prob">%45</div></div><div class="sc bull"><div class="sc-label">BOĞASAL</div><div class="sc-price">$16</div><div class="sc-delta pos">+118%</div><div class="sc-prob">%25</div></div></div></div></div>
+
+<!-- KDEF --><div class="panel" id="p-KDEF"><div class="header-strip"><div class="hs-left"><h1>KDEF — PLUS Korea Defense Industry ETF</h1><div class="subtitle">ETF · Kore Savunma Endeksi</div></div><div class="hs-right"><div class="hs-price">$53.10</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Bilgi</div><div class="vb-text">ETF — Moonshot Analizi Uygulanamaz</div></div><div class="vb-meta">AUM: ~$175M</div></div><div class="section"><h2 class="sec-h">ETF Bilgileri</h2><p>KDEF, Kore savunma sanayi şirketlerini (Hanwha Aerospace, Hyundai Rotem vb.) takip eden bir ETF'tir. Şubat 2025'te piyasaya sürüldü. Gider oranı %0.65. 25 Kore savunma şirketi içerir. Bireysel hisse moonshot analizi uygulanamaz.</p></div></div>
+
+<!-- UAE --><div class="panel" id="p-UAE"><div class="header-strip"><div class="hs-left"><h1>UAE — iShares MSCI UAE ETF</h1><div class="subtitle">ETF · BAE Borsa Endeksi</div></div><div class="hs-right"><div class="hs-price">$18.30</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Bilgi</div><div class="vb-text">ETF — Moonshot Analizi Uygulanamaz</div></div><div class="vb-meta">AUM: ~$136M</div></div><div class="section"><h2 class="sec-h">ETF Bilgileri</h2><p>UAE, Birleşik Arap Emirlikleri borsalarını takip eden iShares ETF'idir. P/E 9.9x, temettü verimi %3.32, YTD +%21.55 performans. Gelişen pazar ETF'i olarak portföy çeşitlendirmesi aracı. Bireysel hisse moonshot analizi uygulanamaz.</p></div></div>
+
+<!-- XLF --><div class="panel" id="p-XLF"><div class="header-strip"><div class="hs-left"><h1>XLF — Financial Select Sector SPDR</h1><div class="subtitle">ETF · ABD Finans Sektörü</div></div><div class="hs-right"><div class="hs-price">$49.53</div></div></div><div class="verdict-banner hold"><div><div class="vb-label">Bilgi</div><div class="vb-text">ETF — Moonshot Analizi Uygulanamaz</div></div><div class="vb-meta">P/E: 14.71</div></div><div class="section"><h2 class="sec-h">ETF Bilgileri</h2><p>XLF, S&amp;P 500 finans sektörünü takip eden SPDR ETF'idir. P/E 14.71x, temettü verimi %2.03. Başlıca holdingleri: Berkshire Hathaway (%12.6), JPMorgan (%11.2), Visa (%7.3). Finans sektörüne geniş maruz kalım aracı. Bireysel hisse moonshot analizi uygulanamaz.</p></div></div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+<div class="d-title">Sorumluluk Reddi</div>
+<p><strong>HaddiniAŞ Portföy Analiz</strong> — Bu rapor yalnızca bilgilendirme amaçlıdır ve yatırım tavsiyesi niteliği taşımaz. Rapordaki tüm veriler kamuya açık kaynaklardan derlenmiştir ve doğruluğu garanti edilmez. Yatırım kararları tamamen sizin sorumluluğunuzdadır. Geçmiş performans gelecekteki sonuçların göstergesi değildir. Yatırım yapmadan önce lisanslı bir mali müşavire danışmanız önerilir.</p>
+<p>Rapor Tarihi: 6 Nisan 2026 · Versiyon: v5.2 · Profil: Büyüme · Dil: Türkçe</p>
+</div>
+
+</div></div>
+
+<button class="fab-back" id="fabBack" onclick="sw('CMP')">&#8592; Karşılaştırma</button>
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0})">&#8593;</button>
+
+<script>
+const DATA={
+NVDA:{name:'NVIDIA',score:127},MU:{name:'Micron',score:121},MRVL:{name:'Marvell',score:118},AMD:{name:'AMD',score:117},
+BE:{name:'Bloom Energy',score:108},RKLB:{name:'Rocket Lab',score:106},RDDT:{name:'Reddit',score:104},TSLA:{name:'Tesla',score:103},
+PL:{name:'Planet Labs',score:102},TER:{name:'Teradyne',score:101},VST:{name:'Vistra',score:100},LASR:{name:'nLIGHT',score:99},
+AAOI:{name:'Applied Opto',score:98},TEM:{name:'Tempus AI',score:96},AMPX:{name:'Amprius',score:95},FIG:{name:'Figma',score:92},
+GLW:{name:'Corning',score:88},TE:{name:'TE Connectivity',score:87},MKSI:{name:'MKS Instruments',score:86},CAT:{name:'Caterpillar',score:84},
+PRE:{name:'Prenetics',score:82},OSS:{name:'One Stop Systems',score:80},EOSE:{name:'Eos Energy',score:78},MSTR:{name:'Strategy',score:76},
+PATH:{name:'UiPath',score:75},NLST:{name:'Netlist',score:68},POET:{name:'POET Tech',score:66},ALMU:{name:'Aeluma',score:62},
+NEXT:{name:'NextDecade',score:58},KDEF:{name:'Korea Defense ETF',score:null},UAE:{name:'UAE ETF',score:null},XLF:{name:'Financial ETF',score:null}
+};
+let cur='CMP';
+function sw(t){
+cur=t;
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+document.querySelectorAll('.tab,.tab-pin').forEach(b=>b.classList.remove('active'));
+const panel=document.getElementById('p-'+t);
+if(panel)panel.classList.add('active');
+if(t==='CMP'){
+document.querySelector('.tab-pin').classList.add('active');
+}else{
+const tab=document.querySelector('.tab[data-t="'+t+'"]');
+if(tab){tab.classList.add('active');tab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});}
+}
+updateNav(t);
+document.getElementById('fabBack').classList.toggle('vis',t!=='CMP');
+window.scrollTo({top:0,behavior:'smooth'});
+if(t!=='CMP')history.replaceState(null,null,'#'+t);
+else history.replaceState(null,null,window.location.pathname);
+}
+function updateNav(t){
+const navTicker=document.getElementById('navTicker');
+const navBadge=document.getElementById('navBadge');
+const navBack=document.getElementById('navBack');
+const navLinks=document.getElementById('navLinks');
+if(t==='CMP'){
+navTicker.textContent='Karşılaştırma';
+navBadge.textContent='';navBadge.style.display='none';
+navBack.style.display='none';
+navLinks.innerHTML='<div class="nav-sec">Karşılaştırma</div><a href="#cmp-overview">Genel bakış</a><a href="#cmp-ranking">Skor sıralaması</a><a href="#cmp-table">Metrik tablosu</a><a href="#cmp-sectors">Sektör dağılımı</a><a href="#cmp-picks">En iyi seçimler</a>';
+}else{
+const d=DATA[t];
+navTicker.textContent=t;
+if(d&&d.score!==null){navBadge.textContent=d.score+'/150';navBadge.style.display='inline-block';navBadge.style.background='var(--c-accent)';navBadge.style.color='#fff';}
+else{navBadge.textContent='ETF';navBadge.style.display='inline-block';navBadge.style.background='var(--c-bg3)';navBadge.style.color='var(--c-text3)';}
+navBack.style.display='block';
+const panel=document.getElementById('p-'+t);
+let links='<div class="nav-sec">Bölümler</div>';
+if(panel){panel.querySelectorAll('.section[id]').forEach(s=>{const h=s.querySelector('.sec-h');if(h)links+='<a href="#'+s.id+'">'+h.textContent.trim().substring(0,30)+'</a>';});}
+navLinks.innerHTML=links;
+}
+setupNavClicks();
+}
+function setupNavClicks(){
+document.querySelectorAll('#navLinks a, .nav-back').forEach(a=>{
+a.addEventListener('click',function(){if(window.innerWidth<=900)toggleNav();});
+});
+}
+function scrollTabs(d){document.getElementById('tabsContainer').scrollBy({left:d*200,behavior:'smooth'});}
+function toggleNav(){
+const nav=document.getElementById('sidebar');const ov=document.getElementById('navOverlay');const ham=document.getElementById('hamBtn');
+nav.classList.toggle('open');ov.classList.toggle('vis');ham.classList.toggle('open');
+}
+function toggleTheme(){document.body.classList.toggle('dark');}
+window.addEventListener('scroll',function(){document.getElementById('toTop').classList.toggle('vis',window.scrollY>400);});
+window.addEventListener('keydown',function(e){
+if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+const keys=['CMP',...Object.keys(DATA)];
+let i=keys.indexOf(cur);
+if(e.key==='ArrowLeft'&&i>0)sw(keys[i-1]);
+if(e.key==='ArrowRight'&&i<keys.length-1)sw(keys[i+1]);
+}
+});
+window.addEventListener('hashchange',function(){const h=location.hash.slice(1);if(h&&DATA[h])sw(h);});
+if(location.hash){const h=location.hash.slice(1);if(DATA[h])sw(h);}
+setupNavClicks();
+</script>
+</body>
+</html>
